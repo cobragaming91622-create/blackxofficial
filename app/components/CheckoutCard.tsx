@@ -123,12 +123,12 @@ export default function CheckoutCard() {
             <div className="flex justify-center">
 
               <Image
-                src="/upi-qr.jpg"
-                alt="UPI QR"
-                width={260}
-                height={260}
-                className="w-56 sm:w-72 rounded-2xl bg-white p-3 shadow-2xl"
-              />
+  src="/gr-new.jpeg"
+  alt="UPI QR"
+  width={260}
+  height={260}
+  className="w-56 sm:w-72 rounded-2xl bg-white p-3 shadow-2xl"
+/>
 
             </div>
 
