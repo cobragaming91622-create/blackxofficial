@@ -174,7 +174,7 @@ export const products: Product[] = [
     accent: "bg-yellow-500",
   },
   {
-    id: "mc-black",
+    id: "mc-black-edition",
     category: "Mastercard",
     name: "Mastercard Black",
     tier: "Black Edition",
@@ -292,4 +292,4 @@ export const products: Product[] = [
     gradient: "from-black via-green-950 to-zinc-950",
     accent: "bg-emerald-400",
   },
-  ];
+];

@@ -3,10 +3,10 @@
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import BankCardPreview from "./BankCardPreview";
-import type { Product } from "./types";
+import type { StoreProduct } from "./ProductGrid";
 
 interface ProductCardProps {
-  product: Product;
+  product: StoreProduct;
   index: number;
 }
 
@@ -15,8 +15,11 @@ export default function ProductCard({
   index,
 }: ProductCardProps) {
   const router = useRouter();
+  const isAvailable = product.available !== false;
 
   function buyNow() {
+    if (!isAvailable) return;
+
     router.push(
       `/checkout?price=${encodeURIComponent(
         String(product.price)
@@ -30,114 +33,126 @@ export default function ProductCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.4,
-        delay: index * 0.08,
+        duration: 0.35,
+        delay: index * 0.06,
       }}
-      whileHover={{ y: -4 }}
-      className="glass-panel cyber-glow cyber-glow-hover group flex flex-col overflow-hidden rounded-3xl transition-all duration-300"
+      whileHover={{ y: isAvailable ? -3 : 0 }}
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#11131A] shadow-lg transition-colors duration-200 ${
+        isAvailable
+          ? "border-white/10 hover:border-white/25"
+          : "border-red-500/20 opacity-85"
+      }`}
     >
-      <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
+      <div>
+        {/* Card Top Meta Header */}
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#0D0F15] px-5 py-3.5">
+          <div className="min-w-0 pr-3">
+            <h3 className="truncate text-sm font-semibold text-white sm:text-base">
+              {product.name}
+            </h3>
+            <p className="truncate text-xs text-zinc-400">{product.tier}</p>
+          </div>
 
-        <div>
-          <h3 className="text-sm font-bold text-white sm:text-base">
-            {product.name}
-          </h3>
-
-          <p className="mt-0.5 text-xs text-zinc-500">
-            {product.tier}
-          </p>
+          {isAvailable ? (
+            <span className="shrink-0 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+              Available
+            </span>
+          ) : (
+            <span className="shrink-0 rounded-md border border-red-500/35 bg-red-500/15 px-2.5 py-1 text-[11px] font-semibold text-red-300">
+              Unavailable
+            </span>
+          )}
         </div>
 
-        <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-[10px] font-bold tracking-wide text-emerald-400 ring-1 ring-emerald-500/20 sm:text-xs">
-          Available
-        </span>
+        {/* Visual Preview + Specs */}
+        <div className="p-5">
+          <div className="overflow-hidden rounded-xl border border-white/10">
+            <BankCardPreview
+              network={product.network}
+              name={product.cardHolder}
+              gradient={product.gradient}
+              accent={product.accent}
+            />
+          </div>
 
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <div className="rounded-lg border border-white/5 bg-[#0B0D12] px-3 py-2">
+              <p className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                Limit
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-100">
+                {product.limit}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-white/5 bg-[#0B0D12] px-3 py-2">
+              <p className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                Expiry
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-100">
+                {product.expiry}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-white/5 bg-[#0B0D12] px-3 py-2">
+              <p className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                Refund
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-100">
+                {product.refund}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-white/5 bg-[#0B0D12] px-3 py-2">
+              <p className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                Delivery
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-100">
+                {product.delivery}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-white/5 bg-[#0B0D12] px-3 py-2">
+              <p className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                Entry Fee
+              </p>
+              <p className="mt-0.5 text-sm font-bold text-emerald-400">
+                ₹{product.price}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-white/5 bg-[#0B0D12] px-3 py-2">
+              <p className="text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                Qty
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-zinc-100">
+                {product.qty}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="p-5">
-
-        <BankCardPreview
-          network={product.network}
-          name={product.cardHolder}
-          gradient={product.gradient}
-          accent={product.accent}
-        />
-
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              Limit
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold text-white">
-              {product.limit}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              Expiry
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold text-white">
-              {product.expiry}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              Refund
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold text-white">
-              {product.refund}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              Delivery
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold text-white">
-              {product.delivery}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              Entry Fee
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold text-purple-400">
-              ₹{product.price}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/5">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              Qty
-            </p>
-
-            <p className="mt-0.5 text-sm font-semibold text-white">
-              {product.qty}
-            </p>
-          </div>
-
-        </div>
+      {/* Bottom Action Button */}
+      <div className="border-t border-white/10 bg-[#0D0F15] p-4">
         <motion.button
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.99 }}
+          type="button"
+          disabled={!isAvailable}
+          whileHover={isAvailable ? { scale: 1.01 } : undefined}
+          whileTap={isAvailable ? { scale: 0.99 } : undefined}
           onClick={buyNow}
-          className="mt-5 w-full rounded-2xl bg-gradient-to-r from-purple-glow to-purple-neon py-3.5 text-sm font-bold text-white shadow-[0_0_24px_rgba(168,85,247,0.3)] transition-shadow group-hover:shadow-[0_0_32px_rgba(168,85,247,0.45)]"
+          className={`w-full rounded-xl py-3 text-sm font-bold transition ${
+            isAvailable
+              ? "cursor-pointer bg-white text-zinc-950 hover:bg-zinc-200"
+              : "cursor-not-allowed bg-zinc-800 text-zinc-400"
+          }`}
         >
-          BUY
+          {isAvailable ? `Buy Now — ₹${product.price}` : "Unavailable"}
         </motion.button>
-
       </div>
     </motion.article>
-    );
+  );
 }
